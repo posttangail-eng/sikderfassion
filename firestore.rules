@@ -55,7 +55,7 @@ service cloud.firestore {
       && data.price is number && data.price > 0 && data.price <= 500000
       && data.originalPrice is number && data.originalPrice >= data.price && data.originalPrice <= 500000
       && data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 99
-      && data.image is string && data.image.size() >= 5 && data.image.size() <= 500
+      && data.image is string && data.image.size() >= 5 && data.image.size() <= 200000
       && data.jacketColor is string && data.jacketColor.size() >= 1 && data.jacketColor.size() <= 60
       && data.teeColor is string && data.teeColor.size() >= 1 && data.teeColor.size() <= 60
       && data.fabric is string && data.fabric.size() >= 1 && data.fabric.size() <= 120

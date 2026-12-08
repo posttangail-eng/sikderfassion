@@ -1,6 +1,7 @@
-import { FormEvent, useState } from 'react';
-import { Check, FileDown, Package, Pencil, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { ChangeEvent, FormEvent, useState } from 'react';
+import { Check, FileDown, ImagePlus, Package, Pencil, Plus, RotateCcw, Save, Trash2, Upload, X } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
+import { compressProductImage } from '../lib/imageUpload';
 import { downloadAllOrdersPdf, downloadOrderPdf } from '../lib/orderPdf';
 import { JacketSize, OrderRecord, Product, StoreSettings } from '../types/store';
 
@@ -56,6 +57,7 @@ export function StoreManagerView({
   const [gsm, setGsm] = useState('320 GSM Jacket · 190 GSM Tee');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState(PRODUCTS[0].image);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -88,8 +90,8 @@ export function StoreManagerView({
       setFormError('Enter a valid selling price in ৳.');
       return;
     }
-    if (cleanImg.length < 5 || cleanImg.length > 500) {
-      setFormError('Image URL must be between 5 and 500 characters.');
+    if (cleanImg.length < 5 || cleanImg.length > 200000) {
+      setFormError('Please upload a smaller photo or enter a valid image URL.');
       return;
     }
 
@@ -136,6 +138,25 @@ export function StoreManagerView({
       setFormError('Could not publish product. Check permissions or fields.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleImageFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setFormError('');
+    setUploadingImage(true);
+    try {
+      const compressedDataUrl = await compressProductImage(file);
+      setImageUrl(compressedDataUrl);
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : 'Could not process the selected photo.'
+      );
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -335,10 +356,56 @@ export function StoreManagerView({
               />
             </div>
 
-            <div className="sm:col-span-2 space-y-2">
-              <label htmlFor="new-prod-img" className="block text-xs font-medium text-zinc-700">
-                Choose Studio Photo or Paste Image URL
+            <div className="sm:col-span-2 space-y-2.5">
+              <label className="block text-xs font-medium text-zinc-700">
+                Product Photo (Upload from Device, Choose Studio Photo, or Paste URL)
               </label>
+
+              <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg border border-dashed border-zinc-300 bg-zinc-50/70">
+                <img
+                  src={imageUrl || PRODUCTS[0].image}
+                  alt="Selected product preview"
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-16 rounded-md object-cover border border-zinc-200 bg-white shrink-0"
+                />
+
+                <div className="flex-1 min-w-[180px] space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors">
+                      {uploadingImage ? (
+                        <Upload className="w-3.5 h-3.5 animate-pulse" />
+                      ) : (
+                        <ImagePlus className="w-3.5 h-3.5" />
+                      )}
+                      <span>{uploadingImage ? 'Processing Photo...' : 'Upload Photo'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingImage}
+                        onChange={(e) => void handleImageFileChange(e)}
+                        className="sr-only"
+                      />
+                    </label>
+
+                    {imageUrl.startsWith('data:') && (
+                      <button
+                        type="button"
+                        onClick={() => setImageUrl(PRODUCTS[0].image)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-300 bg-white hover:bg-zinc-100 text-xs font-medium text-zinc-700 whitespace-nowrap"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Remove Upload</span>
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-zinc-500 tabular-nums">
+                    {imageUrl.startsWith('data:')
+                      ? `Uploaded photo ready (${Math.round(imageUrl.length / 1024)} KB)`
+                      : 'Choose JPG, PNG, or WebP from phone gallery or computer.'}
+                  </p>
+                </div>
+              </div>
+
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
                 {PRODUCTS.map((preset) => (
                   <button
@@ -358,13 +425,18 @@ export function StoreManagerView({
                   </button>
                 ))}
               </div>
+
               <input
                 id="new-prod-img"
                 type="text"
                 maxLength={500}
-                value={imageUrl}
+                value={imageUrl.startsWith('data:') ? '' : imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://... or /src/assets/images/..."
+                placeholder={
+                  imageUrl.startsWith('data:')
+                    ? 'Using uploaded photo (or paste an image URL to replace)'
+                    : 'https://... or /src/assets/images/...'
+                }
                 className="w-full h-10 px-3 rounded-md border border-zinc-300 text-sm text-zinc-900 focus:outline-none focus:border-[#236B19]"
               />
             </div>

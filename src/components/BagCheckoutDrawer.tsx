@@ -19,6 +19,7 @@ interface BagCheckoutDrawerProps {
   expressItem: { product: Product; size: JacketSize; quantity: number } | null;
   profile: CustomerProfile;
   bkashNumber: string;
+  hotline?: string;
   onClose: () => void;
   onQuickAddToBag: (productId: string) => void;
   onUpdateBagQty: (productId: string, size: JacketSize, delta: number) => void;
@@ -36,6 +37,7 @@ export function BagCheckoutDrawer({
   expressItem,
   profile,
   bkashNumber,
+  hotline,
   onClose,
   onQuickAddToBag,
   onUpdateBagQty,
@@ -220,7 +222,11 @@ export function BagCheckoutDrawer({
                 {confirmedOrder.items.map((item) => (
                   <div key={`${item.productId}-${item.size}`} className="p-3 flex items-center gap-3">
                     <img
-                      src={item.image}
+                      src={
+                        item.image ||
+                        products.find((p) => p.id === item.productId)?.image ||
+                        ''
+                      }
                       alt={item.title}
                       referrerPolicy="no-referrer"
                       className="w-14 h-14 rounded-md object-cover bg-zinc-100 shrink-0"
@@ -257,7 +263,7 @@ export function BagCheckoutDrawer({
               <div className="grid grid-cols-1 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => downloadOrderPdf(confirmedOrder, { bkashNumber })}
+                  onClick={() => downloadOrderPdf(confirmedOrder, { bkashNumber, hotline })}
                   className="w-full min-h-[46px] rounded-md bg-[#236B19] hover:bg-[#1C5614] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <FileDown className="w-4 h-4" />

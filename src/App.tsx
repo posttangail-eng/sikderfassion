@@ -7,7 +7,12 @@ import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
 import { AccountOrdersView, CallSheet, WishlistView } from './components/SupportAccountViews';
 import { TopBar } from './components/TopBar';
-import { DEFAULT_BKASH_NUMBER, PRODUCTS, STORE_HOTLINE } from './data/products';
+import {
+  DEFAULT_BKASH_NUMBER,
+  DEFAULT_WHATSAPP_NUMBER,
+  PRODUCTS,
+  STORE_HOTLINE,
+} from './data/products';
 import {
   auth,
   isOwnerUser,
@@ -674,7 +679,7 @@ export default function App() {
             />
             <p className="font-display text-sm font-bold text-zinc-900">SIKDER FASSION</p>
             <p className="mt-1 tabular-nums">
-              1789 Jakir Hossain Road, East Nasirabad, Chattogram · Hotline: {storeSettings.hotline} · bKash: {storeSettings.bkashNumber}
+              1789 Jakir Hossain Road, East Nasirabad, Chattogram · Hotline: {storeSettings.hotline} · WhatsApp: {DEFAULT_WHATSAPP_NUMBER} · bKash: {storeSettings.bkashNumber}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">
@@ -745,6 +750,7 @@ export default function App() {
         expressItem={expressItem}
         profile={profile}
         bkashNumber={storeSettings.bkashNumber}
+        hotline={storeSettings.hotline}
         onClose={() => {
           setBagDrawerOpen(false);
           setExpressItem(null);

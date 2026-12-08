@@ -46,16 +46,15 @@ export function downloadOrderPdf(
   doc.setTextColor(82, 82, 91);
   doc.text('1789 Jakir Hossain Road, East Nasirabad, Chattogram', margin, y);
 
-  if (storeContact?.hotline || storeContact?.bkashNumber) {
-    y += 4.5;
-    const contactLine = [
-      storeContact.hotline ? `Hotline: ${storeContact.hotline}` : '',
-      storeContact.bkashNumber ? `bKash: ${storeContact.bkashNumber}` : '',
-    ]
-      .filter(Boolean)
-      .join('  |  ');
-    doc.text(contactLine, margin, y);
-  }
+  y += 4.5;
+  const contactLine = [
+    storeContact?.hotline ? `Hotline: ${storeContact.hotline}` : '',
+    'WhatsApp: 01722201110',
+    storeContact?.bkashNumber ? `bKash: ${storeContact.bkashNumber}` : '',
+  ]
+    .filter(Boolean)
+    .join('  |  ');
+  doc.text(contactLine, margin, y);
 
   y += 5;
   doc.setDrawColor(228, 228, 231);

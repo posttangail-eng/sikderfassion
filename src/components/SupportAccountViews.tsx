@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { DEFAULT_WHATSAPP_NUMBER, PRODUCTS } from '../data/products';
 import { downloadOrderPdf } from '../lib/orderPdf';
 import { CustomerProfile, OrderRecord, Product, StoreSettings } from '../types/store';
 import { ProductCard } from './ProductCard';
@@ -161,7 +162,8 @@ export function CallSheet({ open, hotline, bkashNumber, onClose }: CallSheetProp
             </button>
           </div>
           <p className="text-xs text-zinc-600 pt-1 border-t border-zinc-200/80 tabular-nums">
-            bKash Personal (Send Money): <strong className="text-[#E2136E]">{bkashNumber}</strong>
+            WhatsApp: <strong className="text-[#236B19]">{DEFAULT_WHATSAPP_NUMBER}</strong> · bKash Personal:{' '}
+            <strong className="text-[#E2136E]">{bkashNumber}</strong>
           </p>
         </div>
 
@@ -174,15 +176,15 @@ export function CallSheet({ open, hotline, bkashNumber, onClose }: CallSheetProp
             <span>Call Now</span>
           </a>
           <a
-            href={`https://wa.me/8801711004820?text=${encodeURIComponent(
+            href={`https://wa.me/88${DEFAULT_WHATSAPP_NUMBER}?text=${encodeURIComponent(
               'Assalamu Alaikum, I would like to order a Jacket Combo from SIKDER FASSION.'
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[46px] px-4 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-900 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+            className="min-h-[46px] px-4 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-900 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors tabular-nums"
           >
             <MessageCircle className="w-4 h-4 text-[#236B19]" />
-            <span>Message on WhatsApp</span>
+            <span>Message on WhatsApp ({DEFAULT_WHATSAPP_NUMBER})</span>
           </a>
         </div>
 
@@ -416,7 +418,11 @@ export function AccountOrdersView({
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <img
-                              src={item.image}
+                              src={
+                                item.image ||
+                                products.find((p) => p.id === item.productId)?.image ||
+                                PRODUCTS[0].image
+                              }
                               alt={item.title}
                               referrerPolicy="no-referrer"
                               className="w-10 h-10 rounded object-cover bg-zinc-100 shrink-0"

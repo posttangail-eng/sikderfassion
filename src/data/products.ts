@@ -130,6 +130,7 @@ export const SIZE_GUIDE: Record<'M' | 'L' | 'XL' | 'XXL', { chest: string; lengt
   XXL: { chest: '46"', length: '29.5"' },
 };
 
-export const STORE_HOTLINE = '+880 1711-004820';
+export const STORE_HOTLINE = '01722201110';
+export const DEFAULT_WHATSAPP_NUMBER = '01722201110';
 export const DEFAULT_BKASH_NUMBER = '01714-831813';
 export const FREE_DELIVERY_THRESHOLD = 2500;
