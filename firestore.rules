@@ -1,0 +1,152 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'bdraselsikder@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProduct(data, productId) {
+      return data.keys().hasAll([
+        'id', 'sku', 'title', 'shortTitle', 'category', 'categoryLabel',
+        'price', 'originalPrice', 'discountPercent', 'image',
+        'jacketColor', 'teeColor', 'fabric', 'gsm', 'description',
+        'sizes', 'inStock', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'sku', 'title', 'shortTitle', 'category', 'categoryLabel',
+        'price', 'originalPrice', 'discountPercent', 'image',
+        'jacketColor', 'teeColor', 'fabric', 'gsm', 'description',
+        'sizes', 'inStock', 'updatedAt'
+      ])
+      && data.id == productId
+      && isValidId(data.id)
+      && data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 32
+      && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+      && data.shortTitle is string && data.shortTitle.size() >= 2 && data.shortTitle.size() <= 80
+      && data.category in ['striped', 'solid', 'dual-tone']
+      && data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 40
+      && data.price is number && data.price > 0 && data.price <= 500000
+      && data.originalPrice is number && data.originalPrice >= data.price && data.originalPrice <= 500000
+      && data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 99
+      && data.image is string && data.image.size() >= 5 && data.image.size() <= 500
+      && data.jacketColor is string && data.jacketColor.size() >= 1 && data.jacketColor.size() <= 60
+      && data.teeColor is string && data.teeColor.size() >= 1 && data.teeColor.size() <= 60
+      && data.fabric is string && data.fabric.size() >= 1 && data.fabric.size() <= 120
+      && data.gsm is string && data.gsm.size() >= 1 && data.gsm.size() <= 80
+      && data.description is string && data.description.size() >= 1 && data.description.size() <= 600
+      && data.sizes is list && data.sizes.size() >= 1 && data.sizes.size() <= 6 && data.sizes[0] is string
+      && data.inStock is bool
+      && data.updatedAt == request.time;
+    }
+
+    function isValidOrder(data, orderId) {
+      return data.keys().hasAll([
+        'orderId', 'createdAt', 'updatedAt', 'status',
+        'customerName', 'customerPhone', 'customerAddress', 'customerZone',
+        'paymentMethod', 'items', 'subtotal', 'deliveryFee', 'total'
+      ]) && data.keys().hasOnly([
+        'orderId', 'createdAt', 'updatedAt', 'status',
+        'customerUid', 'customerName', 'customerPhone', 'customerAddress', 'customerZone',
+        'paymentMethod', 'bkashSender', 'bkashTrxId',
+        'items', 'subtotal', 'deliveryFee', 'total'
+      ])
+      && data.orderId == orderId
+      && isValidId(data.orderId)
+      && data.status in ['Confirmed', 'Preparing Shipment', 'Out for Delivery']
+      && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+      && data.customerPhone is string && data.customerPhone.size() >= 10 && data.customerPhone.size() <= 20
+      && data.customerAddress is string && data.customerAddress.size() >= 6 && data.customerAddress.size() <= 300
+      && data.customerZone in ['inside-dhaka', 'outside-dhaka']
+      && data.paymentMethod in ['cod', 'bkash', 'nagad']
+      && (!('customerUid' in data) || (data.customerUid is string && data.customerUid.size() <= 128))
+      && (!('bkashSender' in data) || (data.bkashSender is string && data.bkashSender.size() <= 24))
+      && (!('bkashTrxId' in data) || (data.bkashTrxId is string && data.bkashTrxId.size() <= 40))
+      && data.items is list && data.items.size() >= 1 && data.items.size() <= 20 && data.items[0] is map
+      && data.subtotal is number && data.subtotal > 0 && data.subtotal <= 5000000
+      && data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 5000
+      && data.total is number && data.total == data.subtotal + data.deliveryFee
+      && data.updatedAt == request.time;
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll(['bkashNumber', 'hotline', 'updatedAt'])
+        && data.keys().hasOnly(['bkashNumber', 'hotline', 'updatedAt'])
+        && data.bkashNumber is string && data.bkashNumber.size() >= 10 && data.bkashNumber.size() <= 24
+        && data.hotline is string && data.hotline.size() >= 6 && data.hotline.size() <= 24
+        && data.updatedAt == request.time;
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list, create, update, delete: if false;
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming(), productId);
+      allow update: if isAdmin() && isValidId(productId) && isValidProduct(incoming(), productId)
+        && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /storeSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list, delete: if false;
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidStoreSettings(incoming());
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (
+        isAdmin() ||
+        (isSignedIn() && 'customerUid' in existing() && existing().customerUid == request.auth.uid)
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && 'customerUid' in existing() && existing().customerUid == request.auth.uid
+      );
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().status == 'Confirmed'
+        && incoming().createdAt == request.time
+        && (!('customerUid' in incoming()) || (isSignedIn() && incoming().customerUid == request.auth.uid));
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Deen Fashion",
+  "description": "Men's jacket and full-sleeve t-shirt combo storefront with instant Cash on Delivery checkout.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

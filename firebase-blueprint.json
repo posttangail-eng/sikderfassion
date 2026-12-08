@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Men's jacket and full-sleeve t-shirt combo item in the Deen Fashion catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "shortTitle": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["striped", "solid", "dual-tone"] },
+        "categoryLabel": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "image": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "jacketColor": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "teeColor": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "fabric": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "gsm": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "sizes": { "type": "array" },
+        "inStock": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "sku",
+        "title",
+        "shortTitle",
+        "category",
+        "categoryLabel",
+        "price",
+        "originalPrice",
+        "discountPercent",
+        "image",
+        "jacketColor",
+        "teeColor",
+        "fabric",
+        "gsm",
+        "description",
+        "sizes",
+        "inStock",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order submitted from checkout for Cash on Delivery, bKash, or Nagad.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Confirmed", "Preparing Shipment", "Out for Delivery"] },
+        "customerUid": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerPhone": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "customerAddress": { "type": "string", "minLength": 6, "maxLength": 300 },
+        "customerZone": { "type": "string", "enum": ["inside-dhaka", "outside-dhaka"] },
+        "paymentMethod": { "type": "string", "enum": ["cod", "bkash", "nagad"] },
+        "bkashSender": { "type": "string", "maxLength": 24 },
+        "bkashTrxId": { "type": "string", "maxLength": 40 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "total": { "type": "number" }
+      },
+      "required": [
+        "orderId",
+        "createdAt",
+        "updatedAt",
+        "status",
+        "customerName",
+        "customerPhone",
+        "customerAddress",
+        "customerZone",
+        "paymentMethod",
+        "items",
+        "subtotal",
+        "deliveryFee",
+        "total"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public storefront payment and hotline contact settings managed by the store owner.",
+      "type": "object",
+      "properties": {
+        "bkashNumber": { "type": "string", "minLength": 10, "maxLength": 24 },
+        "hotline": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bkashNumber", "hotline", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Store administrator marker document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable catalog of jacket combos; strictly writable only by the authenticated store owner."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders. Any customer can create a validated Confirmed order; only the store owner or the authenticated order owner can read, and only the store owner can update status or list all orders."
+    },
+    "/storeSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store payment and hotline configuration (document 'main'), readable by shoppers and writable only by the store owner."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Store admin allowlist keyed by UID."
+    }
+  }
+}
