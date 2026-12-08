@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
-import { Check, Package, Pencil, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { Check, FileDown, Package, Pencil, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
+import { downloadAllOrdersPdf, downloadOrderPdf } from '../lib/orderPdf';
 import { JacketSize, OrderRecord, Product, StoreSettings } from '../types/store';
 
 interface StoreManagerViewProps {
@@ -411,14 +412,25 @@ export function StoreManagerView({
 
       {/* Incoming Customer Orders (Live from Cloud) */}
       <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Package className="w-4 h-4 text-[#236B19]" />
             <h3 className="font-display text-sm font-bold text-zinc-900">
               Customer Orders Received ({orders.length})
             </h3>
           </div>
-          <span className="text-xs text-zinc-500">Live across all customer devices</span>
+          {orders.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => downloadAllOrdersPdf(orders)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-800 whitespace-nowrap"
+            >
+              <FileDown className="w-3.5 h-3.5 text-[#236B19]" />
+              <span>Download All Orders PDF</span>
+            </button>
+          ) : (
+            <span className="text-xs text-zinc-500">Live across all customer devices</span>
+          )}
         </div>
 
         {orders.length === 0 ? (
@@ -454,10 +466,19 @@ export function StoreManagerView({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
                   <span className="text-sm font-bold text-zinc-900 tabular-nums">
                     ৳{order.total}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => downloadOrderPdf(order, settings)}
+                    aria-label={`Download PDF for order ${order.orderId}`}
+                    className="h-9 px-2.5 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-800 inline-flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <FileDown className="w-3.5 h-3.5 text-[#236B19]" />
+                    <span>PDF</span>
+                  </button>
                   <select
                     value={order.status}
                     onChange={(e) =>

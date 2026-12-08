@@ -1,6 +1,7 @@
 import { FormEvent, useMemo, useRef, useState } from 'react';
-import { Check, CheckCircle2, Copy, Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
+import { Check, CheckCircle2, Copy, FileDown, Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import { FREE_DELIVERY_THRESHOLD } from '../data/products';
+import { downloadOrderPdf } from '../lib/orderPdf';
 import {
   CartItem,
   CustomerProfile,
@@ -253,13 +254,24 @@ export function BagCheckoutDrawer({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleClose}
-                className="w-full min-h-[46px] rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors"
-              >
-                Continue Shopping
-              </button>
+              <div className="grid grid-cols-1 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => downloadOrderPdf(confirmedOrder, { bkashNumber })}
+                  className="w-full min-h-[46px] rounded-md bg-[#236B19] hover:bg-[#1C5614] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <FileDown className="w-4 h-4" />
+                  <span>Download Order PDF</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="w-full min-h-[44px] rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-900 text-sm font-semibold transition-colors"
+                >
+                  Continue Shopping
+                </button>
+              </div>
             </div>
           ) : lineItems.length === 0 ? (
             <div className="py-6 space-y-6">

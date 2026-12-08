@@ -3,6 +3,7 @@ import { User } from 'firebase/auth';
 import {
   Check,
   Copy,
+  FileDown,
   Heart,
   Lock,
   LogOut,
@@ -14,6 +15,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { downloadOrderPdf } from '../lib/orderPdf';
 import { CustomerProfile, OrderRecord, Product, StoreSettings } from '../types/store';
 import { ProductCard } from './ProductCard';
 import { StoreManagerView } from './StoreManagerView';
@@ -435,11 +437,21 @@ export function AccountOrdersView({
                       ))}
                     </div>
 
-                    <div className="pt-2.5 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-600 tabular-nums">
-                      <span className="truncate max-w-[65%]">
+                    <div className="pt-2.5 border-t border-zinc-100 flex items-center justify-between gap-2 text-xs text-zinc-600 tabular-nums">
+                      <span className="truncate max-w-[55%]">
                         Ship to: {order.customer.address}
                       </span>
-                      <span className="font-bold text-sm text-zinc-900">Total ৳{order.total}</span>
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="font-bold text-sm text-zinc-900">Total ৳{order.total}</span>
+                        <button
+                          type="button"
+                          onClick={() => downloadOrderPdf(order, settings)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-800 whitespace-nowrap"
+                        >
+                          <FileDown className="w-3.5 h-3.5 text-[#236B19]" />
+                          <span>PDF</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}

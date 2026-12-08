@@ -29,18 +29,22 @@ export function TopBar({
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-zinc-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 md:h-16 flex items-center justify-between gap-4 md:gap-8">
-        {/* Zone 1: Brand logo */}
+        {/* Zone 1: Brand heading & logo */}
         <button
           type="button"
           onClick={() => onSelectHomeCategory('all')}
           aria-label="SIKDER FASSION Home"
-          className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236B19] rounded-sm"
+          className="flex items-center gap-2 shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236B19] rounded-sm"
         >
           <img
             src="/assets/aistudio/file_00000000dae0821190da617b11f5f342_dcd76bc0.png"
-            alt="SIKDER FASSION"
-            className="h-9 md:h-11 w-auto object-contain"
+            alt=""
+            aria-hidden="true"
+            className="h-8 md:h-9 w-auto object-contain shrink-0"
           />
+          <span className="font-display text-base sm:text-lg md:text-xl font-bold tracking-tight text-zinc-900 whitespace-nowrap">
+            SIKDER FASSION
+          </span>
         </button>
 
         {/* Zone 2 (Desktop): 5 clean single-line text nav links */}
