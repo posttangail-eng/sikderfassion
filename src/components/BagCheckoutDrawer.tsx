@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useMemo, useRef, useState } from 'react';
 import { Check, CheckCircle2, Copy, Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import { FREE_DELIVERY_THRESHOLD } from '../data/products';
 import {
@@ -54,6 +54,7 @@ export function BagCheckoutDrawer({
   const [copiedBkash, setCopiedBkash] = useState(false);
   const [error, setError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
 
   const lineItems = useMemo(() => {
     if (expressItem) {
@@ -98,8 +99,8 @@ export function BagCheckoutDrawer({
     onClose();
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (e?: FormEvent) => {
+    e?.preventDefault();
     setError('');
 
     const cleanName = name.trim();
@@ -108,14 +109,17 @@ export function BagCheckoutDrawer({
 
     if (cleanName.length < 2) {
       setError('Please enter your full name.');
+      bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
       return;
     }
     if (!/^(\+?88)?01[3-9]\d{8}$/.test(cleanPhone.replace(/[\s-]/g, ''))) {
-      setError('Enter a valid 11-digit Bangladesh mobile number (e.g. 01712345678).');
+      setError('Enter a valid 11-digit mobile number (e.g. 01712345678).');
+      bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
       return;
     }
     if (cleanAddress.length < 6) {
       setError('Please enter your complete delivery address (House/Road/Area).');
+      bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
       return;
     }
 
@@ -145,8 +149,9 @@ export function BagCheckoutDrawer({
       total,
     };
 
-    onPlaceOrder(order);
     setConfirmedOrder(order);
+    onPlaceOrder(order);
+    bodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCopyBkash = async () => {
@@ -177,7 +182,7 @@ export function BagCheckoutDrawer({
             <ShoppingBag className="w-5 h-5 text-[#236B19]" />
             <h2 className="font-display text-base font-bold text-zinc-900">
               {confirmedOrder
-                ? 'Order Confirmed'
+                ? 'Order Successful'
                 : expressItem
                   ? 'Express Order (Cash on Delivery)'
                   : `Your Shopping Bag (${lineItems.reduce((a, b) => a + b.quantity, 0)})`}
@@ -194,12 +199,15 @@ export function BagCheckoutDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        <div ref={bodyRef} className="flex-1 overflow-y-auto p-5 space-y-5">
           {confirmedOrder ? (
             <div className="space-y-5">
-              <div className="p-4 rounded-xl bg-[#236B19]/8 border border-[#236B19]/25 text-center space-y-2">
-                <CheckCircle2 className="w-10 h-10 text-[#236B19] mx-auto" />
-                <p className="font-display text-lg font-bold text-zinc-900">
+              <div className="p-5 rounded-xl bg-[#236B19]/10 border border-[#236B19]/25 text-center space-y-2">
+                <CheckCircle2 className="w-12 h-12 text-[#236B19] mx-auto" />
+                <p className="font-display text-xl font-bold text-zinc-900">
+                  Order Successful!
+                </p>
+                <p className="text-xs font-semibold text-[#236B19] tabular-nums">
                   Order #{confirmedOrder.orderId} Confirmed
                 </p>
                 <p className="text-xs text-zinc-600">
@@ -438,7 +446,12 @@ export function BagCheckoutDrawer({
               </div>
 
               {/* Checkout Form */}
-              <form id="checkout-form" onSubmit={handleSubmit} className="space-y-3.5 pt-2 border-t border-zinc-200">
+              <form
+                id="checkout-form"
+                noValidate
+                onSubmit={handleSubmit}
+                className="space-y-3.5 pt-2 border-t border-zinc-200"
+              >
                 <h3 className="font-display text-sm font-bold text-zinc-900">
                   Delivery Details
                 </h3>
@@ -630,8 +643,8 @@ export function BagCheckoutDrawer({
             </div>
 
             <button
-              type="submit"
-              form="checkout-form"
+              type="button"
+              onClick={() => handleSubmit()}
               className="w-full min-h-[46px] rounded-md bg-[#236B19] hover:bg-[#1C5614] text-white text-sm font-semibold transition-colors active:scale-[0.98]"
             >
               Confirm Order · ৳{total}

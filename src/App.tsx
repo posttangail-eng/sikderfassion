@@ -738,7 +738,7 @@ export default function App() {
 
       {/* Bag & Express COD Checkout Drawer */}
       <BagCheckoutDrawer
-        key={bagDrawerOpen ? `open-${expressItem?.product.id ?? 'bag'}` : 'closed'}
+        key={bagDrawerOpen ? 'drawer-open' : 'drawer-closed'}
         open={bagDrawerOpen}
         products={products}
         bag={bag}
