@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Shirt } from 'lucide-react';
+import { Heart, Shirt, ShoppingBag } from 'lucide-react';
 import { Product } from '../types/store';
 
 interface ProductCardProps {
@@ -7,6 +7,7 @@ interface ProductCardProps {
   isWishlisted: boolean;
   onToggleWishlist: (productId: string) => void;
   onOpenDetail: (product: Product) => void;
+  onAddToBag?: (product: Product) => void;
   onOrderNow: (product: Product) => void;
 }
 
@@ -15,6 +16,7 @@ export function ProductCard({
   isWishlisted,
   onToggleWishlist,
   onOpenDetail,
+  onAddToBag,
   onOrderNow,
 }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
@@ -90,14 +92,27 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* Full-Width Forest Green Order Now CTA */}
-        <button
-          type="button"
-          onClick={() => onOrderNow(product)}
-          className="w-full min-h-[42px] sm:min-h-[44px] px-3 rounded-md bg-[#236B19] hover:bg-[#1C5614] text-white text-xs sm:text-sm font-semibold tracking-wide transition-colors active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#236B19]"
-        >
-          Order Now
-        </button>
+        {/* Action Row: Quick Add to Bag + Order Now */}
+        <div className="flex items-center gap-1.5">
+          {onAddToBag && (
+            <button
+              type="button"
+              onClick={() => onAddToBag(product)}
+              aria-label={`Add ${product.shortTitle} to bag`}
+              title="Add to Bag (Size L)"
+              className="min-h-[42px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 flex items-center justify-center shrink-0 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236B19]"
+            >
+              <ShoppingBag className="w-4 h-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onOrderNow(product)}
+            className="flex-1 min-h-[42px] sm:min-h-[44px] px-3 rounded-md bg-[#236B19] hover:bg-[#1C5614] text-white text-xs sm:text-sm font-semibold tracking-wide transition-colors active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#236B19]"
+          >
+            Order Now
+          </button>
+        </div>
       </div>
     </article>
   );

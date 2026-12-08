@@ -23,6 +23,7 @@ interface WishlistViewProps {
   wishlistIds: string[];
   onToggleWishlist: (id: string) => void;
   onOpenDetail: (product: Product) => void;
+  onAddToBag: (product: Product) => void;
   onOrderNow: (product: Product) => void;
   onBrowseAll: () => void;
 }
@@ -32,6 +33,7 @@ export function WishlistView({
   wishlistIds,
   onToggleWishlist,
   onOpenDetail,
+  onAddToBag,
   onOrderNow,
   onBrowseAll,
 }: WishlistViewProps) {
@@ -83,6 +85,7 @@ export function WishlistView({
               isWishlisted={true}
               onToggleWishlist={onToggleWishlist}
               onOpenDetail={onOpenDetail}
+              onAddToBag={onAddToBag}
               onOrderNow={onOrderNow}
             />
           ))}

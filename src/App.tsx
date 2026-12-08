@@ -408,6 +408,7 @@ export default function App() {
             wishlistIds={wishlistIds}
             onToggleWishlist={handleToggleWishlist}
             onOpenDetail={(p) => setSelectedProduct(p)}
+            onAddToBag={(p) => handleAddToBag(p.id, 'L', 1)}
             onOrderNow={(p) => handleOrderNow(p)}
             onBrowseAll={() => setActiveTab('home')}
           />
@@ -604,6 +605,7 @@ export default function App() {
                       isWishlisted={wishlistIds.includes(product.id)}
                       onToggleWishlist={handleToggleWishlist}
                       onOpenDetail={(p) => setSelectedProduct(p)}
+                      onAddToBag={(p) => handleAddToBag(p.id, 'L', 1)}
                       onOrderNow={(p) => handleOrderNow(p)}
                     />
                   ))}
@@ -747,6 +749,7 @@ export default function App() {
           setBagDrawerOpen(false);
           setExpressItem(null);
         }}
+        onQuickAddToBag={(id) => handleAddToBag(id, 'L', 1)}
         onUpdateBagQty={handleUpdateBagQty}
         onRemoveBagItem={handleRemoveBagItem}
         onSwitchExpressToBag={(productId, size, qty) => {

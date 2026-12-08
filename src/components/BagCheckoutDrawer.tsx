@@ -19,6 +19,7 @@ interface BagCheckoutDrawerProps {
   profile: CustomerProfile;
   bkashNumber: string;
   onClose: () => void;
+  onQuickAddToBag: (productId: string) => void;
   onUpdateBagQty: (productId: string, size: JacketSize, delta: number) => void;
   onRemoveBagItem: (productId: string, size: JacketSize) => void;
   onSwitchExpressToBag: (productId: string, size: JacketSize, quantity: number) => void;
@@ -35,6 +36,7 @@ export function BagCheckoutDrawer({
   profile,
   bkashNumber,
   onClose,
+  onQuickAddToBag,
   onUpdateBagQty,
   onRemoveBagItem,
   onSwitchExpressToBag,
@@ -252,19 +254,62 @@ export function BagCheckoutDrawer({
               </button>
             </div>
           ) : lineItems.length === 0 ? (
-            <div className="py-16 text-center space-y-3">
-              <ShoppingBag className="w-10 h-10 text-zinc-300 mx-auto" />
-              <p className="font-display text-base font-semibold text-zinc-900">Your bag is empty</p>
-              <p className="text-sm text-zinc-500 max-w-xs mx-auto">
-                Tap Order Now on any jacket combo or open a product to add sizes to your bag.
-              </p>
-              <button
-                type="button"
-                onClick={handleClose}
-                className="mt-2 px-5 py-2.5 rounded-md bg-[#236B19] text-white text-sm font-semibold"
-              >
-                Browse Jackets
-              </button>
+            <div className="py-6 space-y-6">
+              <div className="text-center space-y-2.5 pt-4">
+                <ShoppingBag className="w-10 h-10 text-zinc-300 mx-auto" />
+                <p className="font-display text-base font-semibold text-zinc-900">Your bag is empty</p>
+                <p className="text-xs sm:text-sm text-zinc-500 max-w-xs mx-auto leading-relaxed">
+                  Tap the bag icon on any combo to add it here, or tap Order Now for instant Cash on Delivery.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="mt-1 px-5 py-2.5 rounded-md bg-[#236B19] hover:bg-[#1C5614] text-white text-sm font-semibold transition-colors"
+                >
+                  Browse Jackets
+                </button>
+              </div>
+
+              {products.length > 0 && (
+                <div className="pt-4 border-t border-zinc-200 space-y-2.5">
+                  <p className="text-xs font-semibold text-zinc-700">
+                    Quick Add Popular Combos (Size L)
+                  </p>
+                  <div className="space-y-2">
+                    {products.slice(0, 3).map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 flex items-center gap-3"
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.shortTitle}
+                          referrerPolicy="no-referrer"
+                          className="w-12 h-12 rounded-md object-cover bg-zinc-100 shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-zinc-900 truncate">
+                            {item.shortTitle}
+                          </p>
+                          <div className="flex items-baseline gap-2 tabular-nums mt-0.5">
+                            <span className="text-xs font-bold text-zinc-900">৳{item.price}</span>
+                            <span className="text-[11px] text-zinc-400 line-through">
+                              ৳{item.originalPrice}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onQuickAddToBag(item.id)}
+                          className="px-3 py-1.5 rounded-md bg-[#236B19] hover:bg-[#1C5614] text-white text-xs font-semibold whitespace-nowrap shrink-0"
+                        >
+                          + Add
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <>
